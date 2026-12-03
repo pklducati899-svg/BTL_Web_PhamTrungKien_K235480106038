@@ -1,0 +1,50 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: kien_nginx
+    restart: unless-stopped
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./sites:/usr/share/nginx/html:ro
+    depends_on: [nodered]
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: kien_nodered
+    restart: unless-stopped
+    volumes:
+      - ./nodered-data:/data
+    ports:
+      - "127.0.0.1:1880:1880"
+
+  mariadb:
+    image: mariadb:11
+    container_name: kien_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: btl_web
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: kien_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mariadb
+    depends_on: [mariadb]
+    ports:
+      - "127.0.0.1:8081:80"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: kien_cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on: [nginx]
+
+volumes:
+  mariadb_data:

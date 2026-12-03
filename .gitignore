@@ -1,0 +1,9 @@
+.env
+mariadb/data/
+nodered-data/node_modules/
+nodered-data/.npm/
+nodered-data/.config*
+nodered-data/.sessions*
+nodered-data/lib/
+nodered-data/*.backup
+nodered-data/flows_cred.json

@@ -1,0 +1,59 @@
+[
+    {
+        "id": "eb66ece5de6e197c",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "2779fe7f69a49cc7",
+        "type": "http in",
+        "z": "eb66ece5de6e197c",
+        "name": "",
+        "url": "/api/dssv",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 230,
+        "y": 280,
+        "wires": [
+            [
+                "683af7f4971401aa"
+            ]
+        ]
+    },
+    {
+        "id": "683af7f4971401aa",
+        "type": "function",
+        "z": "eb66ece5de6e197c",
+        "name": "function 1",
+        "func": "let ds = [\n    { name: 'Phạm Trung Kiên', money: 500 },\n    { name: 'Cốp', money: 123 },\n    { name: 'David', money: 456 },\n    { name: 'Linh', money: 789 },\n    { name: 'Nam', money: 250 }\n];\n\nconst min = Number(msg.req.query.min) || 0;            // lọc theo tiền tối thiểu\nconst sort = (msg.req.query.sort || 'desc').toLowerCase();\n\nds = ds.filter(x => x.money >= min);\nds.sort((a, b) => sort === 'asc' ? a.money - b.money : b.money - a.money);\n\nconst tong = ds.reduce((s, x) => s + x.money, 0);\nconst tb = ds.length ? Math.round(tong / ds.length) : 0;\n\nmsg.payload = { ok: 1, msg: 'thành công', tong: tong, trung_binh: tb, dssv: ds };\nmsg.headers = { 'Content-Type': 'application/json; charset=utf-8' };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 380,
+        "wires": [
+            [
+                "725af8b831f06bd9"
+            ]
+        ]
+    },
+    {
+        "id": "725af8b831f06bd9",
+        "type": "http response",
+        "z": "eb66ece5de6e197c",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 650,
+        "y": 280,
+        "wires": []
+    }
+]
